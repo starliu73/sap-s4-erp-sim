@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAP S/4HANA Cloud 操作手册</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='12' fill='%230070f2'/><text x='50' y='68' font-size='40' font-weight='bold' fill='white' text-anchor='middle' font-family='Arial'>S4</text></svg>" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sapPrimary: #0070f2;
+      --sapBackground: #f5f6f7;
+      --sapTextColor: #32363a;
+      --sapTextSecondary: #6a6d70;
+      --sapBorderColor: #d9d9d9;
+      --sapBorderLight: #e5e5e5;
+      --sapHighlight: #ebf5ff;
+      --sapSuccess: #2b7d2b;
+      --sapWarning: #e76500;
+      --sapError: #bb0000;
+      --sapFontFamily: "72", "72full", Arial, Helvetica, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    html, body {
+      font-family: var(--sapFontFamily);
+      font-size: 14px;
+      color: var(--sapTextColor);
+      background: var(--sapBackground);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Cover Page */
+    .cover {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a2c42 0%, #0d1b2a 50%, #1a2c42 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(ellipse at center, rgba(0,112,242,0.1) 0%, transparent 60%);
+    }
+    .cover-content { position: relative; z-index: 1; padding: 40px; }
+    .cover-logo {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #0070f2, #00b7db);
+      border-radius: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: bold; letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+    .cover h1 { font-size: 32px; font-weight: 300; margin-bottom: 8px; }
+    .cover h2 { font-size: 18px; font-weight: 400; opacity: 0.7; margin-bottom: 40px; }
+    .cover .cover-info { font-size: 13px; opacity: 0.6; line-height: 2; }
+    .cover .cover-divider { width: 60px; height: 3px; background: #0070f2; margin: 24px auto; border-radius: 2px; }
+
+    /* Manual Container */
+    .manual { max-width: 900px; margin: 0 auto; padding: 40px 48px; background: white; }
+    @media (max-width: 768px) { .manual { padding: 24px 20px; } }
+
+    /* TOC */
+    .toc { background: var(--sapHighlight); border-radius: 8px; padding: 24px 32px; margin-bottom: 32px; page-break-after: always; }
+    .toc h2 { font-size: 20px; margin-bottom: 16px; color: var(--sapTextColor); }
+    .toc ol { list-style: none; counter-reset: toc; }
+    .toc ol li { counter-increment: toc; padding: 6px 0; border-bottom: 1px dashed var(--sapBorderLight); }
+    .toc ol li::before { content: counter(toc) ". "; color: var(--sapPrimary); font-weight: 600; margin-right: 8px; }
+    .toc a { color: var(--sapPrimary); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .toc .sub { padding-left: 28px; font-size: 13px; color: var(--sapTextSecondary); }
+
+    /* Sections */
+    .section { margin-bottom: 32px; page-break-inside: avoid; }
+    .section h2 {
+      font-size: 22px; font-weight: 500; color: var(--sapTextColor);
+      padding-bottom: 8px; border-bottom: 2px solid var(--sapPrimary);
+      margin-bottom: 16px;
+    }
+    .section h3 { font-size: 16px; font-weight: 600; margin: 20px 0 8px; color: var(--sapTextColor); }
+    .section h4 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; color: var(--sapTextColor); }
+    .section p { margin-bottom: 8px; }
+    .section ul, .section ol { padding-left: 24px; margin-bottom: 8px; }
+    .section li { margin-bottom: 4px; }
+    .section strong { color: var(--sapTextColor); }
+    .section code {
+      background: #f0f0f0; padding: 2px 6px; border-radius: 3px;
+      font-family: "Consolas", "Monaco", monospace; font-size: 13px;
+    }
+
+    /* Info boxes */
+    .info-box {
+      padding: 12px 16px; border-radius: 6px; margin: 12px 0;
+      font-size: 13px; line-height: 1.7;
+    }
+    .info-box.info { background: #e3f2fd; border: 1px solid #90caf9; color: #1565c0; }
+    .info-box.warning { background: #fff3e0; border: 1px solid #ffcc80; color: #e65100; }
+    .info-box.error { background: #ffebee; border: 1px solid #ef9a9a; color: #c62828; }
+    .info-box.success { background: #e8f5e9; border: 1px solid #a5d6a7; color: #2e7d32; }
+
+    /* Tables */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+    .data-table thead th {
+      background: #f2f2f2; padding: 8px 12px; text-align: left;
+      font-weight: 600; border-bottom: 2px solid var(--sapBorderColor);
+      white-space: nowrap;
+    }
+    .data-table tbody td { padding: 8px 12px; border-bottom: 1px solid var(--sapBorderLight); }
+    .data-table tbody tr:hover { background: var(--sapHighlight); }
+    .data-table .text-right { text-align: right; }
+    .data-table .text-center { text-align: center; }
+
+    /* Badges */
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 10px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-success { background: #e8f5e9; color: #2e7d32; }
+    .badge-warning { background: #fff3e0; color: #e65100; }
+    .badge-error { background: #ffebee; color: #c62828; }
+    .badge-info { background: #e3f2fd; color: #1565c0; }
+    .badge-neutral { background: #f0f0f0; color: #616161; }
+
+    /* Flow chart */
+    .flow {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      padding: 16px; background: #f5f5f5; border-radius: 6px; margin: 12px 0;
+    }
+    .flow-step {
+      background: white; border: 1px solid var(--sapBorderColor); border-radius: 6px;
+      padding: 8px 16px; font-size: 13px; font-weight: 500; text-align: center;
+    }
+    .flow-arrow { color: var(--sapPrimary); font-size: 18px; }
+
+    /* Footer */
+    .manual-footer {
+      text-align: center; padding: 24px; font-size: 12px;
+      color: var(--sapTextSecondary); border-top: 1px solid var(--sapBorderLight);
+      margin-top: 40px;
+    }
+
+    /* Print */
+    @media print {
+      body { background: white; font-size: 12px; }
+      .cover { min-height: 100vh; }
+      .manual { max-width: 100%; padding: 20px; }
+      .section { page-break-inside: avoid; }
+      .toc { page-break-after: always; }
+      a { color: var(--sapTextColor); text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== COVER PAGE ========== -->
+<div class="cover">
+  <div class="cover-content">
+    <div class="cover-logo">S4</div>
+    <h1>SAP S/4HANA Cloud</h1>
+    <h2>操作手册</h2>
+    <div class="cover-divider"></div>
+    <div class="cover-info">
+      <p>版本：v1.0</p>
+      <p>日期：2026年7月</p>
+      <p>适用系统：SAP S/4HANA Cloud (模拟环境)</p>
+      <p>公司：上海智造科技有限公司</p>
+      <p>客户端：100 | 语言：中文 (ZH)</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TABLE OF CONTENTS ========== -->
+<div class="manual">
+  <div class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#ch0">系统概述</a></li>
+      <li><a href="#ch1">登录与 Fiori Launchpad 导航</a></li>
+      <li><a href="#ch2">FI 财务会计</a>
+        <div class="sub">2.1 通用日记账分录 &nbsp;|&nbsp; 2.2 财务报表分析</div>
+      </li>
+      <li><a href="#ch3">CO 管理会计</a>
+        <div class="sub">3.1 成本中心会计</div>
+      </li>
+      <li><a href="#ch4">MM 物料管理</a>
+        <div class="sub">4.1 采购订单管理 &nbsp;|&nbsp; 4.2 库存概览</div>
+      </li>
+      <li><a href="#ch5">SD 销售与分销</a>
+        <div class="sub">5.1 销售订单管理</div>
+      </li>
+      <li><a href="#ch6">PP 生产计划</a>
+        <div class="sub">6.1 生产订单管理</div>
+      </li>
+      <li><a href="#ch7">HCM 人力资源</a>
+        <div class="sub">7.1 员工管理</div>
+      </li>
+      <li><a href="#ch8">常见问题 (FAQ)</a></li>
+      <li><a href="#ch9">快捷键速查表</a></li>
+    </ol>
+  </div>
+
+  <!-- ========== CH0: 系统概述 ========== -->
+  <div class="section" id="ch0">
+    <h2>1. 系统概述</h2>
+    <p><strong>SAP S/4HANA Cloud</strong> 是 SAP 新一代智能 ERP 云系统，基于 HANA 内存数据库平台，采用 SAP Fiori 用户界面，提供现代化、直观的用户体验。</p>
+    <p>本系统涵盖企业核心业务流程，包含以下六大模块：</p>
+
+    <table class="data-table">
+      <thead>
+        <tr><th>模块</th><th>缩写</th><th>核心功能</th><th>典型用户</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>财务会计</td><td>FI</td><td>总账、应收应付、资产管理</td><td>财务人员</td></tr>
+        <tr><td>管理会计</td><td>CO</td><td>成本中心、内部订单、利润分析</td><td>财务 / 管理层</td></tr>
+        <tr><td>物料管理</td><td>MM</td><td>采购、库存、发票校验</td><td>采购 / 仓储</td></tr>
+        <tr><td>销售与分销</td><td>SD</td><td>销售订单、交货、开票</td><td>销售 / 客服</td></tr>
+        <tr><td>生产计划</td><td>PP</td><td>生产订单、BOM、工艺路线</td><td>生产计划员</td></tr>
+        <tr><td>人力资源</td><td>HCM</td><td>人事主数据、考勤、薪酬</td><td>HR</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box info">
+      <strong>系统信息</strong><br/>
+      客户端：100 &nbsp;|&nbsp; 语言：ZH (中文) &nbsp;|&nbsp; 公司代码：1000 (上海智造科技) / 2000 (苏州工厂)
+    </div>
+  </div>
+
+  <!-- ========== CH1: 登录与导航 ========== -->
+  <div class="section" id="ch1">
+    <h2>2. 登录与 Fiori Launchpad 导航</h2>
+
+    <h3>2.1 登录系统</h3>
+    <ol>
+      <li>在浏览器中打开系统 URL</li>
+      <li>在登录页面输入<strong>用户名</strong>和<strong>密码</strong></li>
+      <li>点击「登录」按钮</li>
+      <li>验证通过后进入 Fiori Launchpad 主页</li>
+    </ol>
+
+    <h3>2.2 Fiori Launchpad 主页</h3>
+    <p>登录后进入 Fiori Launchpad，界面由以下部分组成：</p>
+    <table class="data-table">
+      <thead><tr><th style="width:160px;">区域</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>顶部 Shell 栏</td><td>SAP Logo (点击回主页)、全局搜索框、通知中心、帮助、用户菜单</td></tr>
+        <tr><td>业务概览区</td><td>KPI 动态磁贴，实时展示营收、待处理凭证、采购订单、销售订单等关键指标</td></tr>
+        <tr><td>应用磁贴区</td><td>按模块分组 (FI / CO / MM / SD / PP / HCM)，点击磁贴进入对应应用</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.3 全局搜索</h3>
+    <p>在 Shell 栏搜索框中输入应用名称或关键词，系统会自动匹配并展示相关应用。支持中英文搜索。</p>
+
+    <h3>2.4 应用内导航</h3>
+    <ul>
+      <li>点击应用左上角<strong>返回箭头</strong>回到 Fiori Launchpad 主页</li>
+      <li>使用<strong>筛选栏</strong>按条件过滤数据</li>
+      <li>点击<strong>表格行</strong>查看单条记录的详细信息</li>
+      <li>使用<strong>工具栏按钮</strong>执行创建、审批、导出等操作</li>
+      <li>点击 <strong>Shell 栏 SAP Logo</strong> 随时返回主页</li>
+    </ul>
+
+    <div class="info-box warning">
+      <strong>超时提醒</strong>：15 分钟无操作系统将自动登出。请在操作过程中及时保存数据，避免丢失。
+    </div>
+  </div>
+
+  <!-- ========== CH2: FI 财务会计 ========== -->
+  <div class="section" id="ch2">
+    <h2>3. FI 财务会计</h2>
+
+    <h3>3.1 通用日记账分录</h3>
+    <p><strong>功能说明：</strong>创建、查看和管理总账凭证，是财务日常核算的核心应用。</p>
+
+    <h4>操作步骤 - 创建凭证</h4>
+    <table class="data-table">
+      <thead><tr><th style="width:40px;" class="text-center">步</th><th>操作</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="text-center">1</td><td>进入「通用日记账分录」应用</td><td>从 Launchpad 点击 FI 模块下的磁贴</td></tr>
+        <tr><td class="text-center">2</td><td>点击「+ 创建凭证」按钮</td><td>打开新建凭证对话框</td></tr>
+        <tr><td class="text-center">3</td><td>填写凭证抬头</td><td>选择过账日期、凭证类型 (SA/KA/DA)、公司代码</td></tr>
+        <tr><td class="text-center">4</td><td>录入行项目</td><td>填写总账科目编号、成本中心、借贷金额、行项目文本</td></tr>
+        <tr><td class="text-center">5</td><td>检查借贷平衡</td><td>系统自动计算余额，借方合计必须等于贷方合计</td></tr>
+        <tr><td class="text-center">6</td><td>点击「过账」</td><td>凭证保存并过账，系统自动生成凭证编号</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box warning">
+      <strong>借贷平衡规则</strong>：所有行项目的借方合计必须等于贷方合计，否则系统不允许过账。余额区域会显示当前差额。
+    </div>
+
+    <h4>操作步骤 - 查看凭证</h4>
+    <ol>
+      <li>在凭证列表中使用筛选栏按凭证编号、日期、状态等条件过滤</li>
+      <li>点击凭证编号（蓝色链接）打开凭证明细对话框</li>
+      <li>查看凭证抬头信息和所有行项目</li>
+      <li>可点击「打印凭证」生成打印版</li>
+    </ol>
+
+    <h4>凭证状态说明</h4>
+    <table class="data-table">
+      <thead><tr><th style="width:120px;">状态</th><th>含义</th><th>可否修改</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-warning">草稿</span></td><td>已创建但未过账</td><td>可以编辑</td></tr>
+        <tr><td><span class="badge badge-success">已过账</span></td><td>已正式入账，生成凭证编号</td><td>不可修改，需做冲销凭证</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.2 财务报表分析</h3>
+    <p><strong>功能说明：</strong>查看利润表摘要、营收支出趋势，进行财务分析。</p>
+
+    <h4>页面内容</h4>
+    <ul>
+      <li><strong>KPI 卡片区</strong>：营业收入、毛利润、净利润、经营现金流，含同比变化</li>
+      <li><strong>营收与支出趋势图</strong>：柱状图展示月度营收（蓝色）与支出（橙色）对比</li>
+      <li><strong>利润表摘要</strong>：本期与上期金额对比，含同比变化率</li>
+    </ul>
+
+    <h4>操作说明</h4>
+    <ol>
+      <li>进入应用后，KPI 卡片自动加载最新月份数据</li>
+      <li>柱状图可鼠标悬停查看各月具体金额</li>
+      <li>点击右上角「导出」按钮可将报表导出为 Excel 文件</li>
+    </ol>
+
+    <div class="info-box info">
+      <strong>同比变化</strong>：绿色表示同比增长（正面），红色表示同比下降。净利润同比 +34.7% 表示本月盈利能力显著提升。
+    </div>
+  </div>
+
+  <!-- ========== CH3: CO 管理会计 ========== -->
+  <div class="section" id="ch3">
+    <h2>4. CO 管理会计</h2>
+
+    <h3>4.1 成本中心会计</h3>
+    <p><strong>功能说明：</strong>管理各成本中心的计划预算与实际成本，监控预算执行情况，分析差异。</p>
+
+    <h4>操作步骤 - 查看预算执行</h4>
+    <table class="data-table">
+      <thead><tr><th style="width:40px;" class="text-center">步</th><th>操作</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="text-center">1</td><td>进入「成本中心会计」应用</td><td>从 Launchpad 点击 CO 模块磁贴</td></tr>
+        <tr><td class="text-center">2</td><td>查看 KPI 概览</td><td>总预算、实际成本、执行率、超预算中心数</td></tr>
+        <tr><td class="text-center">3</td><td>使用筛选器过滤</td><td>按成本中心编号、负责人、状态筛选</td></tr>
+        <tr><td class="text-center">4</td><td>点击表格行查看明细</td><td>显示该成本中心的详细费用归集和执行率</td></tr>
+        <tr><td class="text-center">5</td><td>分析差异列</td><td>差异为正表示超预算（红色），为负表示节余</td></tr>
+      </tbody>
+    </table>
+
+    <h4>关键字段说明</h4>
+    <table class="data-table">
+      <thead><tr><th>字段</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>计划预算</td><td>成本中心年度/月度预算总额</td></tr>
+        <tr><td>实际成本</td><td>已归集到该成本中心的实际费用</td></tr>
+        <tr><td>差异</td><td>实际成本 - 计划预算。正数 = 超预算，负数 = 节余</td></tr>
+        <tr><td>差异率</td><td>差异 / 计划预算 × 100%</td></tr>
+        <tr><td>状态</td><td><span class="badge badge-success">活跃</span> = 正常 &nbsp; <span class="badge badge-error">超预算</span> = 需关注</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box error">
+      <strong>超预算处理流程</strong>：当成本中心差异率 > 0 时标记为红色。需要：
+      <ol style="margin-top:4px;">
+        <li>分析超支原因（计划偏差、意外费用等）</li>
+        <li>提交预算追加申请（如有正当理由）</li>
+        <li>控制后续费用支出</li>
+        <li>向管理层汇报超预算情况</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ========== CH4: MM 物料管理 ========== -->
+  <div class="section" id="ch4">
+    <h2>5. MM 物料管理</h2>
+
+    <h3>5.1 采购订单管理</h3>
+    <p><strong>功能说明：</strong>管理采购订单全流程，从创建到开票的完整链路。</p>
+
+    <h4>采购订单流程</h4>
+    <div class="flow">
+      <div class="flow-step">创建<br/><small>选择供应商/物料</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">审批<br/><small>主管审核释放</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">收货<br/><small>仓库录入实收</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">开票<br/><small>核对供应商发票</small></div>
+    </div>
+
+    <table class="data-table">
+      <thead><tr><th style="width:40px;" class="text-center">步</th><th>操作</th><th>系统动作</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="text-center">1</td><td>创建采购订单</td><td>选择供应商、物料、数量、单价、交货日期</td><td><span class="badge badge-warning">已创建</span></td></tr>
+        <tr><td class="text-center">2</td><td>主管审批</td><td>审批通过后自动释放给供应商</td><td><span class="badge badge-info">已批准</span></td></tr>
+        <tr><td class="text-center">3</td><td>仓库收货</td><td>录入实际收货数量，系统自动更新库存</td><td><span class="badge badge-success">已收货</span></td></tr>
+        <tr><td class="text-center">4</td><td>发票校验</td><td>核对供应商发票，生成应付账款凭证 (FI)</td><td><span class="badge badge-neutral">已开票</span></td></tr>
+      </tbody>
+    </table>
+
+    <h4>操作说明</h4>
+    <ul>
+      <li>使用筛选栏按 PO 号、供应商、日期、状态过滤</li>
+      <li>点击 PO 号查看订单明细</li>
+      <li>工具栏支持：创建新订单、批量审批、打印</li>
+      <li>列表底部显示总金额汇总</li>
+    </ul>
+
+    <h3>5.2 库存概览</h3>
+    <p><strong>功能说明：</strong>实时查看物料库存数量、价值和批次状态。</p>
+
+    <h4>库存状态说明</h4>
+    <table class="data-table">
+      <thead><tr><th style="width:100px;">状态</th><th>含义</th><th>能否出库</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-success">可用</span></td><td>正常库存，可自由使用</td><td>可以</td></tr>
+        <tr><td><span class="badge badge-warning">质检中</span></td><td>正在质量检验，暂不可用</td><td>不可以</td></tr>
+        <tr><td><span class="badge badge-error">冻结</span></td><td>因质量/管理原因冻结，禁止移动</td><td>不可以</td></tr>
+      </tbody>
+    </table>
+
+    <h4>操作说明</h4>
+    <ul>
+      <li>KPI 卡片展示物料总数、库存总价值、可用物料数</li>
+      <li>按工厂、库存状态筛选物料</li>
+      <li>支持创建盘点单和库存转移操作</li>
+      <li>每批物料有独立批次号，便于追溯</li>
+    </ul>
+
+    <div class="info-box info">
+      <strong>批次管理</strong>：系统按批次管理物料，每批有独立的批次号 (如 B20260701)，便于追溯生产日期、供应商和质量状态。
+    </div>
+  </div>
+
+  <!-- ========== CH5: SD 销售与分销 ========== -->
+  <div class="section" id="ch5">
+    <h2>6. SD 销售与分销</h2>
+
+    <h3>6.1 销售订单管理</h3>
+    <p><strong>功能说明：</strong>管理销售订单全流程，从接单到开票的完整链路。</p>
+
+    <h4>销售订单流程</h4>
+    <div class="flow">
+      <div class="flow-step">创建<br/><small>选择客户/物料</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">确认<br/><small>信用检查/库存</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">交货<br/><small>拣货/出库</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">开票<br/><small>生成应收凭证</small></div>
+    </div>
+
+    <table class="data-table">
+      <thead><tr><th style="width:40px;" class="text-center">步</th><th>操作</th><th>系统动作</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td class="text-center">1</td><td>创建销售订单</td><td>选择客户、物料、数量，系统自动定价</td><td><span class="badge badge-info">处理中</span></td></tr>
+        <tr><td class="text-center">2</td><td>信用检查 &amp; 确认</td><td>检查客户信用额度和库存可用性</td><td><span class="badge badge-success">已确认</span></td></tr>
+        <tr><td class="text-center">3</td><td>创建交货单</td><td>生成拣货任务，安排出库物流</td><td><span class="badge badge-neutral">已交付</span></td></tr>
+        <tr><td class="text-center">4</td><td>开票</td><td>生成应收账款凭证 (FI)，触发收款流程</td><td><span class="badge badge-neutral">已开票</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box warning">
+      <strong>信用控制</strong>：系统自动检查客户信用额度。当客户应收账款超过信用额度时，新订单将被自动冻结，需财务部门释放后才能继续处理。
+    </div>
+
+    <h4>操作说明</h4>
+    <ul>
+      <li>使用筛选栏按 SO 号、客户、日期、状态过滤</li>
+      <li>工具栏支持：创建新订单、创建交货单、开票</li>
+      <li>点击 SO 号查看订单明细</li>
+      <li>列表底部显示订单总金额汇总</li>
+    </ul>
+  </div>
+
+  <!-- ========== CH6: PP 生产计划 ========== -->
+  <div class="section" id="ch6">
+    <h2>7. PP 生产计划</h2>
+
+    <h3>7.1 生产订单管理</h3>
+    <p><strong>功能说明：</strong>管理生产订单的全生命周期，跟踪生产进度。</p>
+
+    <h4>生产订单状态流转</h4>
+    <div class="flow">
+      <div class="flow-step">已创建<br/><small>等待下达</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">已下达<br/><small>释放给车间</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">进行中<br/><small>领料/报工</small></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-step">已完工<br/><small>入库/结算</small></div>
+    </div>
+
+    <h4>操作步骤</h4>
+    <table class="data-table">
+      <thead><tr><th style="width:40px;" class="text-center">步</th><th>操作</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="text-center">1</td><td>创建生产订单</td><td>可从 MRP 计划订单转换，或手动创建</td></tr>
+        <tr><td class="text-center">2</td><td>下达生产订单</td><td>释放给车间，允许领料和报工</td></tr>
+        <tr><td class="text-center">3</td><td>领料</td><td>从仓库领取原材料 (触发 MM 库存减少)</td></tr>
+        <tr><td class="text-center">4</td><td>报工 / 完工确认</td><td>录入实际工时和产出数量，系统更新进度</td></tr>
+        <tr><td class="text-center">5</td><td>技术性完成</td><td>关闭订单，结算差异到 CO 模块</td></tr>
+      </tbody>
+    </table>
+
+    <h4>进度条说明</h4>
+    <ul>
+      <li><strong>灰色 (0%)</strong>：订单已创建但未开始</li>
+      <li><strong>蓝色 (1%-99%)</strong>：生产进行中，根据完工确认的产出数量计算</li>
+      <li><strong>绿色 (100%)</strong>：全部产出已确认，订单状态变为「已完工」</li>
+    </ul>
+
+    <div class="info-box info">
+      <strong>与其他模块的集成</strong>：生产订单领料时自动减少 MM 库存；完工入库时自动增加 MM 成品库存；实际成本自动归集到 CO 成本中心。这就是 SAP 的集成优势。
+    </div>
+  </div>
+
+  <!-- ========== CH7: HCM 人力资源 ========== -->
+  <div class="section" id="ch7">
+    <h2>8. HCM 人力资源</h2>
+
+    <h3>8.1 员工管理</h3>
+    <p><strong>功能说明：</strong>管理员工主数据、组织结构、人事变动。</p>
+
+    <h4>常用操作</h4>
+    <table class="data-table">
+      <thead><tr><th>操作</th><th>路径</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>员工入职</td><td>快捷操作 → 员工入职</td><td>录入个人信息、分配组织单元和职位</td></tr>
+        <tr><td>人事变动</td><td>快捷操作 → 人事变动</td><td>调岗、晋升、部门转移</td></tr>
+        <tr><td>薪酬调整</td><td>快捷操作 → 薪酬调整</td><td>调薪申请与审批流程</td></tr>
+        <tr><td>考勤报表</td><td>快捷操作 → 考勤报表</td><td>查看月度考勤汇总</td></tr>
+        <tr><td>组织结构图</td><td>快捷操作 → 组织结构图</td><td>可视化查看组织层级关系</td></tr>
+      </tbody>
+    </table>
+
+    <h4>页面说明</h4>
+    <ul>
+      <li>KPI 卡片展示员工总数、部门数、在职率</li>
+      <li>左侧部门人员分布图直观展示各部门人数</li>
+      <li>右侧快捷操作区可快速进入常用功能</li>
+      <li>底部员工列表支持按工号、姓名、部门筛选</li>
+    </ul>
+  </div>
+
+  <!-- ========== CH8: FAQ ========== -->
+  <div class="section" id="ch8">
+    <h2>9. 常见问题 (FAQ)</h2>
+
+    <div class="info-box info">
+      <strong>Q1: 凭证过账后发现金额错误怎么办？</strong><br/>
+      已过账凭证不可直接修改。需要创建一张<strong>冲销凭证</strong>（引用原凭证号），系统自动生成反向分录冲销原凭证。然后再创建正确的新凭证。
+    </div>
+
+    <div class="info-box warning">
+      <strong>Q2: 采购订单无法审批是什么原因？</strong><br/>
+      常见原因：(1) 供应商主数据不完整 (2) 物料未维护采购信息记录 (3) 采购金额超出当前用户审批权限。请检查供应商和物料主数据，或联系上级有审批权限的人员处理。
+    </div>
+
+    <div class="info-box warning">
+      <strong>Q3: 库存显示「冻结」状态如何处理？</strong><br/>
+      冻结状态通常由质检部门设置。需联系质检部门完成质量检验，检验通过后在系统中将状态改为「可用」。如因特殊原因需强制解冻，需仓库主管审批后操作。
+    </div>
+
+    <div class="info-box error">
+      <strong>Q4: 销售订单被「信用冻结」如何释放？</strong><br/>
+      当客户应收账款超过信用额度时，系统自动冻结新订单。处理方式：(1) 客户付款降低应收余额 (2) 财务临时调增信用额度 (3) 走特殊审批流程释放冻结。
+    </div>
+
+    <div class="info-box info">
+      <strong>Q5: 生产订单进度如何更新？</strong><br/>
+      车间操作员通过「完工确认」功能录入实际产出数量和工时，系统自动计算并更新进度百分比。当确认数量达到订单数量时，进度为 100%，状态变为「已完工」。
+    </div>
+
+    <div class="info-box warning">
+      <strong>Q6: 系统超时自动登出，数据会丢失吗？</strong><br/>
+      已过账或已保存的数据不会丢失。但如果正在编辑未保存的凭证或表单，未保存部分会丢失。建议每 10 分钟保存一次。系统 15 分钟无操作自动登出。
+    </div>
+  </div>
+
+  <!-- ========== CH9: 快捷键 ========== -->
+  <div class="section" id="ch9">
+    <h2>10. 快捷键速查表</h2>
+    <table class="data-table">
+      <thead><tr><th style="width:160px;">快捷键</th><th>功能</th><th>适用场景</th></tr></thead>
+      <tbody>
+        <tr><td><code>Alt + S</code></td><td>搜索</td><td>聚焦到 Shell 栏搜索框</td></tr>
+        <tr><td><code>Alt + N</code></td><td>新建</td><td>在当前应用中创建新记录</td></tr>
+        <tr><td><code>Ctrl + Enter</code></td><td>保存 / 过账</td><td>表单页面保存数据</td></tr>
+        <tr><td><code>Esc</code></td><td>关闭对话框</td><td>关闭当前弹窗</td></tr>
+        <tr><td><code>Alt + Back</code></td><td>返回主页</td><td>从应用返回 Fiori Launchpad</td></tr>
+        <tr><td><code>Tab</code></td><td>下一字段</td><td>表单中切换到下一个输入框</td></tr>
+        <tr><td><code>Shift + Tab</code></td><td>上一字段</td><td>表单中反向切换输入框</td></tr>
+        <tr><td><code>点击列头</code></td><td>排序</td><td>表格中按列排序，再次点击切换升降序</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="manual-footer">
+    &copy; 2026 上海智造科技有限公司 | SAP S/4HANA Cloud 操作手册 v1.0<br/>
+    本文档为模拟系统配套手册，仅供培训和学习使用。<br/>
+    生成日期：2026-07-29
+  </div>
+</div>
+
+</body>
+</html>
